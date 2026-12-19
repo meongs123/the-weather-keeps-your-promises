@@ -136,7 +136,6 @@ function mapPanel(ctx, s, x, y, w, h) {
     // drift arrow
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + f.vx * 16, fy + f.vy * 16); ctx.stroke();
-    text(ctx, f.kind, fx, fy - fr * 0.55, 15, '#ffffff', 900, 'center');
   }
   // safest route (Dijkstra path)
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 7; ctx.setLineDash([9, 7]); ctx.lineDashOffset = -s.t * 26; ctx.beginPath(); s.route.path.forEach((id, i) => { const isl = islandById(id); i ? ctx.lineTo(mx(isl.x), my(isl.y)) : ctx.moveTo(mx(isl.x), my(isl.y)); }); ctx.stroke(); ctx.strokeStyle = PAL.amber; ctx.lineWidth = 4; ctx.lineDashOffset = -s.t * 26;
@@ -148,6 +147,13 @@ function mapPanel(ctx, s, x, y, w, h) {
     const hot = isl.id === c.from || isl.id === c.to;
     if (hot) { ctx.strokeStyle = isl.id === c.to ? PAL.red : PAL.amber; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(mx(isl.x), my(isl.y), 20 + Math.sin(s.t * 4) * 2, 0, 7); ctx.stroke(); }
     text(ctx, isl.code, mx(isl.x), my(isl.y) + 26, hot ? 16 : 12.5, hot ? '#ffffff' : '#cfe9f5', 900, 'center');
+  }
+  // front labels last, on dark pills so they never collide with island codes
+  for (const f of s.fronts) {
+    const fx = clamp(mx(f.x), x + 52, x + w - 52), fy = clamp(my(f.y) - (f.radius / 100) * w * 0.62, y + 44, y + h - 16);
+    ctx.fillStyle = 'rgba(8,20,40,0.88)'; roundRect(ctx, fx - 46, fy - 13, 92, 22, 11); ctx.fill();
+    ctx.strokeStyle = f.color; ctx.lineWidth = 1.6; roundRect(ctx, fx - 46, fy - 13, 92, 22, 11); ctx.stroke();
+    text(ctx, f.kind, fx, fy + 4, 13.5, '#ffffff', 900, 'center');
   }
   ctx.restore();
   const from = islandById(c.from), to = islandById(c.to);
@@ -173,9 +179,12 @@ function drawDispatch(ctx, s) {
   const c = currentContract(s), pilot = currentPilot(s);
   const from = islandById(c.from), to = islandById(c.to);
   chaseScene(ctx, s, 14, 96, 756, 548);
-  hudBox(ctx, 30, 112, 'ALTITUDE', '4,280', 'FT');
-  hudBox(ctx, 190, 112, 'SPEED', '142', 'KT');
-  hudBox(ctx, 350, 112, 'HEADING', '087°', '');
+  const alt = 2600 + (s.contractIdx * 640 + s.legs.length * 310) % 3400;
+  const spd = 118 + (s.contractIdx * 9 + Math.round(s.shearTo)) % 42;
+  const hdg = (Math.round(Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI) + 360) % 360;
+  hudBox(ctx, 30, 112, 'ALTITUDE', alt.toLocaleString('en-US'), 'FT');
+  hudBox(ctx, 190, 112, 'SPEED', String(spd), 'KT');
+  hudBox(ctx, 350, 112, 'HEADING', `${String(hdg).padStart(3, '0')}°`, '');
   // waypoint arrow + distance
   ctx.save();
   ctx.translate(600, 140); ctx.rotate(-0.5 + Math.sin(s.t * 2) * 0.06);
@@ -191,7 +200,7 @@ function drawDispatch(ctx, s) {
   // promise vs weather readout
   panel(ctx, 540, 548, 216, 84, 'rgba(20,33,61,0.92)', PAL.amber);
   text(ctx, `PROMISED ${fmtClock(s.promiseClock)}`, 556, 580, 19, '#ffffff', 900);
-  text(ctx, `SHEAR ${s.shearTo}KT · THREAT ${Math.round(s.threatTo * 100)}%`, 556, 608, 16, s.threatTo > 0.45 ? '#ff8fa3' : '#9fe8ff', 900);
+  text(ctx, `SHEAR ${s.shearTo}KT · THREAT ${Math.round(s.threatTo * 100)}%`, 552, 608, 14.5, s.threatTo > 0.45 ? '#ff8fa3' : '#9fe8ff', 900);
   mapPanel(ctx, s, 782, 96, 484, 262);
   // ATC two-way decision
   panel(ctx, 782, 366, 484, 150, PAL.cream);
@@ -204,7 +213,7 @@ function drawDispatch(ctx, s) {
   // manifest
   panel(ctx, 782, 524, 484, 120, '#fdf6e3');
   text(ctx, `MANIFEST · ${c.pax} SOULS → ${to.name.toUpperCase()}${c.medical ? ' · MEDICAL' : ''}`, 798, 552, 18, PAL.ink, 900);
-  wrapText(ctx, c.names.join(' · '), 798, 580, 452, 16, '#4a3b28', 700, 1.35);
+  wrapText(ctx, c.names.slice(0, 5).join(' · ') + (c.names.length > 5 ? ` · +${c.names.length - 5} more souls` : ''), 798, 578, 452, 16, '#4a3b28', 700, 1.3);
   text(ctx, `PAYS $${c.pay} + cargo $${s.plan.value} · runway ${to.rwy} · ${to.len}m`, 798, 630, 16.5, PAL.teal, 900);
   bottomStrip(ctx, s, 'fly', '▶ FLY THE LEG', `${from.code} → ${to.code} · Enter`);
 }
@@ -268,8 +277,9 @@ function drawDoubt(ctx, s) {
   // instruments stay alive under the emotion
   panel(ctx, 14, 652, 1252, 134, '#fdf6e3');
   const gs = [
-    ['ALT FT', '4,280', 0.54, '#9fe8ff'], ['SPD KT', '142', 0.62, PAL.amber],
-    ['HDG', '087°', 0.24, '#9fe8ff'], ['FUEL KG', String(s.fuelKg), s.fuelKg / s.tankKg, PAL.orange],
+    ['ALT FT', (3100 + s.contractIdx * 470).toLocaleString('en-US'), 0.42 + s.contractIdx * 0.05, '#9fe8ff'],
+    ['SPD KT', String(126 + s.contractIdx * 7), 0.5 + s.contractIdx * 0.04, PAL.amber],
+    ['HDG', `${String((64 + s.contractIdx * 37) % 360).padStart(3, '0')}°`, ((64 + s.contractIdx * 37) % 360) / 360, '#9fe8ff'], ['FUEL KG', String(s.fuelKg), s.fuelKg / s.tankKg, PAL.orange],
     ['SHEAR KT', String(s.shearTo), s.shearTo / 20, PAL.red], ['MORALE', String(s.morale), s.morale / 100, PAL.green],
   ];
   gs.forEach(([label, v, f, color], i) => gauge(ctx, 120 + i * 208, 712, 44, label, v, f, color));
@@ -349,6 +359,7 @@ function drawAudit(ctx, s) {
     ctx.strokeStyle = 'rgba(20,33,61,0.16)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(886, y + 10); ctx.lineTo(1242, y + 10); ctx.stroke();
   });
+  text(ctx, '✓ on time · ◐ late', 1242, 134, 14, '#5a4632', 800, 'right');
   if (s.manifest.length > 13) text(ctx, `…and ${s.manifest.length - 13} more, all home.`, 886, 172 + 13 * 36, 16, '#5a4632', 800);
   bottomStrip(ctx, s, 'again', '▶ FLY DAY 4', `seed ${s.seed} · replayable`);
 }

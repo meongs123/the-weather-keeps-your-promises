@@ -10,7 +10,7 @@ export const distNm = (a, b) => Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 2.
 
 export function makeContracts(rng) {
   const out = [];
-  const names = rng.shuffle(PASSENGER_NAMES);
+  let namePool = rng.shuffle(PASSENGER_NAMES); // dealt without replacement: no duplicate manifest names until pool exhausts
   for (let n = 0; n < 24; n++) {
     const from = rng.pick(ISLANDS);
     let to = rng.pick(ISLANDS);
@@ -18,7 +18,7 @@ export function makeContracts(rng) {
     const pax = rng.int(4, 11);
     out.push({
       id: n + 1, from: from.id, to: to.id, pax,
-      names: rng.shuffle(PASSENGER_NAMES).slice(0, pax),
+      names: (() => { if (namePool.length < pax) namePool = namePool.concat(rng.shuffle(PASSENGER_NAMES.filter((n) => !namePool.includes(n)))); return namePool.splice(0, pax); })(),
       cargo: rng.shuffle(CARGO).slice(0, rng.int(4, 6)),
       pay: Math.round(360 + distNm(from, to) * 3.1 + pax * 26),
       promiseMin: Math.round(distNm(from, to) / 2.4) + rng.int(10, 34),

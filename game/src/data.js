@@ -32,6 +32,12 @@ export const PASSENGER_NAMES = [
   'Priya + twins', 'Coach Renata', 'Bishop Lome', 'Fisherwoman Yui', 'Prof. Ansel',
   'Grandma Siti', 'Courier Bram', 'Midwife Noor', 'Poet Elif', 'Diver Kaan',
   'Teacher Rosa', 'Beekeeper Finn', 'Surgeon Imani', 'Cartographer Lev', 'Singer Alba',
+  'Harbor Master Ilo', 'Violinist Petra', 'Ferryman Gus', 'Meteorologist June', 'Baker Anselm',
+  'Lighthouse Keeper Wren', 'Seed Merchant Oda', 'Dentist Farah', 'Kite Maker Bimo', 'Archivist Sela',
+  'Goat Herder Marn', 'Radio Host Della', 'Boatwright Kofi', 'Midwife Ana', 'Storm Chaser Rook',
+  'Pearl Diver Ines', 'Cartoonist Milo', 'Beekeeper Ana', 'Tide Reader Soren', 'Organist Clara',
+  'Net Mender Yusuf', 'Star Mapper Lian', 'Candle Maker Ruth', 'Ferryman Ola', 'Herbalist Tane',
+  'Watchmaker Emil', 'Storyteller Nia', 'Reef Guide Palo',
 ];
 
 export const CARGO = [
