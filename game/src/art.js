@@ -183,3 +183,115 @@ export function rainStreaks(ctx, x, y, w, h, t, n = 70) {
   }
   ctx.restore();
 }
+
+// Layered sea cliff: warm strata rock, green cap, foam collar, waterfall.
+// Foreground framing for the chase and cockpit views — painted, never a
+// plain triangle. flip mirrors the face toward frame centre.
+export function cliff(ctx, x, y, w, h, seed = 7, flip = false) {
+  const rng = makeRng(seed);
+  ctx.save(); ctx.translate(x, y); if (flip) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+  const face = (inset, top, fill) => {
+    ctx.fillStyle = fill; ctx.beginPath();
+    ctx.moveTo(inset, h);
+    ctx.lineTo(inset + w * 0.06, top + h * 0.34);
+    ctx.lineTo(inset + w * 0.20, top + h * 0.16);
+    ctx.lineTo(inset + w * 0.46, top);
+    ctx.lineTo(inset + w * 0.78, top + h * 0.05);
+    ctx.lineTo(w - inset * 0.4, top + h * 0.22);
+    ctx.lineTo(w - inset, h);
+    ctx.closePath(); ctx.fill();
+  };
+  face(0, h * 0.10, '#6e4a35');            // shadow rock
+  face(w * 0.05, h * 0.06, '#96684a');     // lit face
+  face(w * 0.13, h * 0.03, '#b9835a');     // sun face
+  // strata bands
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+  for (let i = 0; i < 7; i++) {
+    const sy = h * (0.22 + i * 0.11);
+    ctx.strokeStyle = i % 2 ? 'rgba(70,40,24,0.45)' : 'rgba(255,214,170,0.35)';
+    ctx.lineWidth = 3 + (i % 3);
+    ctx.beginPath(); ctx.moveTo(w * 0.04, sy);
+    for (let px = 0.04; px <= 1.0; px += 0.12) ctx.lineTo(w * px, sy + Math.sin(px * 9 + seed) * h * 0.018);
+    ctx.stroke();
+  }
+  // rock speckle + cracks
+  for (let i = 0; i < w * 0.55; i++) {
+    ctx.fillStyle = `hsla(${26 + rng.range(-8, 14)} 42% ${rng.range(26, 58)}% / 0.55)`;
+    ctx.beginPath(); ctx.arc(rng.next() * w, h * 0.16 + rng.next() * h * 0.8, rng.range(1.5, 4.2), 0, 7); ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(50,28,16,0.55)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 5; i++) {
+    let cx = w * rng.range(0.2, 0.85), cy = h * rng.range(0.14, 0.3);
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    for (let k = 0; k < 4; k++) { cx += rng.range(-9, 9); cy += h * rng.range(0.08, 0.15); ctx.lineTo(cx, cy); }
+    ctx.stroke();
+  }
+  // waterfall down the face
+  const wx = w * 0.62;
+  const wg = ctx.createLinearGradient(wx, h * 0.08, wx, h);
+  wg.addColorStop(0, 'rgba(220,248,255,0.95)'); wg.addColorStop(1, 'rgba(140,220,245,0.35)');
+  ctx.fillStyle = wg;
+  ctx.beginPath(); ctx.moveTo(wx - 5, h * 0.10); ctx.lineTo(wx + 6, h * 0.10);
+  ctx.lineTo(wx + 13, h); ctx.lineTo(wx - 12, h); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // green cap: canopy blobs + palms
+  for (let i = 0; i < 26; i++) {
+    const gx = w * (0.16 + rng.next() * 0.72), gy = h * (0.02 + rng.next() * 0.10);
+    ctx.fillStyle = `hsl(${128 + rng.range(-26, 26)} 58% ${rng.range(26, 44)}%)`;
+    ctx.beginPath(); ctx.arc(gx, gy, rng.range(9, 22), 0, 7); ctx.fill();
+  }
+  palm(ctx, w * 0.30, h * 0.10, Math.max(0.7, w / 190));
+  palm(ctx, w * 0.80, h * 0.13, Math.max(0.55, w / 240));
+  // foam collar at the waterline
+  ctx.fillStyle = 'rgba(235,252,255,0.85)';
+  for (let i = 0; i < 16; i++) {
+    ctx.beginPath();
+    ctx.ellipse(w * (0.05 + i * 0.06), h - 3 + Math.sin(i * 1.7 + seed) * 3, w * 0.045, 5, 0, 0, 7);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function palm(ctx, x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.strokeStyle = '#7a5230'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(7, -26, 16, -44); ctx.stroke();
+  ctx.strokeStyle = '#1d7a3d'; ctx.lineWidth = 4;
+  for (let k = 0; k < 7; k++) {
+    const a = -Math.PI / 2 + (k - 3) * 0.42;
+    ctx.beginPath(); ctx.moveTo(16, -44);
+    ctx.quadraticCurveTo(16 + Math.cos(a) * 24, -44 + Math.sin(a) * 20 - 6,
+      16 + Math.cos(a) * 38, -44 + Math.sin(a) * 26 + 12);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#8a5a2b';
+  ctx.beginPath(); ctx.arc(12, -40, 4.5, 0, 7); ctx.arc(20, -38, 4, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+// Apron dressing for the turnaround: crates, barrels, cones, fuel bowser.
+export function apronProps(ctx, x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const crate = (cx, cy, w, c) => {
+    ctx.fillStyle = c; ctx.fillRect(cx, cy, w, w * 0.78);
+    ctx.strokeStyle = 'rgba(60,36,18,0.8)'; ctx.lineWidth = 2.5; ctx.strokeRect(cx, cy, w, w * 0.78);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + w, cy + w * 0.78);
+    ctx.moveTo(cx + w, cy); ctx.lineTo(cx, cy + w * 0.78); ctx.stroke();
+  };
+  crate(0, -34, 46, '#c98d4e'); crate(50, -28, 38, '#b57a3e'); crate(14, -66, 36, '#d9a35c');
+  for (let i = 0; i < 3; i++) {
+    const bx = 104 + i * 30;
+    ctx.fillStyle = ['#e63946', '#0e9594', '#ffb703'][i];
+    roundRect(ctx, bx, -44, 26, 44, 5); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,33,61,0.7)'; ctx.lineWidth = 2; roundRect(ctx, bx, -44, 26, 44, 5); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillRect(bx + 2, -32, 22, 6); ctx.fillRect(bx + 2, -16, 22, 6);
+  }
+  for (let i = 0; i < 4; i++) {
+    const cx = 206 + i * 44;
+    ctx.fillStyle = '#ff7a1a';
+    ctx.beginPath(); ctx.moveTo(cx, -38); ctx.lineTo(cx + 13, 0); ctx.lineTo(cx - 13, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff3d6'; ctx.fillRect(cx - 7.5, -20, 15, 7);
+    ctx.fillStyle = '#c24e00'; ctx.fillRect(cx - 16, -3, 32, 5);
+  }
+  ctx.restore();
+}
