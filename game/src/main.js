@@ -5,6 +5,7 @@ import { loadArt } from './art.js';
 import { newGame, stagedState, prepareLeg, applyAtc, applyDoubt, settleLeg, buyUpgrade, tickWeather, currentPilot } from './sim.js';
 import { clamp } from './rng.js';
 import { blip, radioChirp, ringChime, thud, engineHum } from './audio.js';
+import { initScene3d, renderScene3d } from './scene3d.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed') || 7);
@@ -13,12 +14,16 @@ let s = shot >= 1 && shot <= 4 ? stagedState(seed, shot) : newGame(seed);
 s.paused = false;
 
 const canvas = document.getElementById('game');
+const glCanvas = document.getElementById('gl');
+s.use3d = initScene3d(glCanvas);
 const ctx = canvas.getContext('2d');
 canvas.width = W; canvas.height = H;
 function fit() {
   const scale = Math.min(innerWidth / W, innerHeight / H);
   canvas.style.width = `${Math.floor(W * scale)}px`;
   canvas.style.height = `${Math.floor(H * scale)}px`;
+  glCanvas.style.width = canvas.style.width;
+  glCanvas.style.height = canvas.style.height;
 }
 addEventListener('resize', fit); fit();
 loadArt(() => {});
@@ -202,6 +207,10 @@ function frame(now) {
     s.t += dt;
     tickWeather(s, dt * 0.9); // fronts visibly drift on the chart
     if (s.screen === 'fly') updateFly(dt);
+  }
+  if (s.use3d && (s.screen === 'dispatch' || s.screen === 'fly')) {
+    const cockpit = s.screen === 'fly' && s.fly && (s.fly.phase === 'final' || s.fly.view === 'cockpit');
+    renderScene3d(s, cockpit ? 'cockpit' : 'chase');
   }
   draw(ctx, s);
   const status = document.getElementById('status');

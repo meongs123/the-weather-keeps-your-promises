@@ -181,6 +181,7 @@ function runwayStrip(ctx, cx, cy, len, rot, t) {
 // Living chase world: sunset, sun-glitter sea, framing cliffs, islands,
 // runway ahead, storm cell with rain, gold ring, hero plane large.
 function chaseScene(ctx, s, x, y, w, h, opts = {}) {
+  if (s.use3d) return; // real Three.js world renders behind this overlay
   ctx.save(); roundRect(ctx, x, y, w, h, opts.square ? 0 : 16); ctx.clip();
   const horizon = y + h * 0.58;
   const sky = ctx.createLinearGradient(x, y, x, horizon);
@@ -625,8 +626,10 @@ function drawCockpit(ctx, s) {
     square: true, planeW: 10, planeX: -400, planeY: -400, noRunway: true, noRing: true,
   });
   const grow = clamp(1.15 - f.dist * 0.16, 0.55, 1.25);
-  islandBlob(ctx, 640, 470, 168 * grow, to.hue, 37);
-  runwayStrip(ctx, 640, 466, 320 * grow, 0, s.t);
+  if (!s.use3d) {
+    islandBlob(ctx, 640, 470, 168 * grow, to.hue, 37);
+    runwayStrip(ctx, 640, 466, 320 * grow, 0, s.t);
+  }
   const papi = f.alt > 900 ? [1, 1, 1, 0] : f.alt > 420 ? [1, 1, 0, 0] : [1, 0, 0, 0];
   papi.forEach((white, i) => {
     ctx.fillStyle = '#101d38'; roundRect(ctx, 452 + i * 34, 442, 28, 20, 4); ctx.fill();
@@ -937,7 +940,8 @@ function drawAudit(ctx, s) {
 
 export function draw(ctx, s) {
   buttons = [];
-  ctx.fillStyle = PAL.navy; ctx.fillRect(0, 0, W, H);
+  if (s.use3d && (s.screen === 'dispatch' || s.screen === 'fly')) ctx.clearRect(0, 0, W, H);
+  else { ctx.fillStyle = PAL.navy; ctx.fillRect(0, 0, W, H); }
   if (!art.ready) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#173a5e'); g.addColorStop(1, '#0e5a6d');
