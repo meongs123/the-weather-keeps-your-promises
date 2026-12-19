@@ -645,16 +645,16 @@ function drawCockpit(ctx, s) {
   // windshield frame: arched top, raked pillars
   ctx.fillStyle = '#11182c';
   ctx.beginPath();
-  ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 512); ctx.lineTo(W - 120, 512);
-  ctx.lineTo(W - 210, 120); ctx.quadraticCurveTo(W / 2, 34, 210, 120);
-  ctx.lineTo(120, 512); ctx.lineTo(0, 512); ctx.closePath();
+  ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 512); ctx.lineTo(W - 36, 512);
+  ctx.lineTo(W - 86, 108); ctx.quadraticCurveTo(W / 2, 30, 86, 108);
+  ctx.lineTo(36, 512); ctx.lineTo(0, 512); ctx.closePath();
   ctx.save(); ctx.clip();
-  ctx.fillRect(0, 0, 150, 512); ctx.fillRect(W - 150, 0, 150, 512); ctx.fillRect(0, 0, W, 58);
+  ctx.fillRect(0, 0, 36, 512); ctx.fillRect(W - 36, 0, 36, 512); ctx.fillRect(0, 0, W, 54);
   ctx.restore();
   ctx.strokeStyle = '#2c3a5c'; ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(150, 512); ctx.lineTo(228, 118);
-  ctx.quadraticCurveTo(W / 2, 40, W - 228, 118); ctx.lineTo(W - 150, 512);
+  ctx.moveTo(36, 512); ctx.lineTo(88, 106);
+  ctx.quadraticCurveTo(W / 2, 32, W - 88, 106); ctx.lineTo(W - 36, 512);
   ctx.stroke();
   glassHud(ctx, s, f, to);
   // top callout bar
