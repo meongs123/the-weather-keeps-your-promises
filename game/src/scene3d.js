@@ -313,7 +313,7 @@ export function initScene3d(canvas) {
   ringMesh = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.42, 24, 72),
     new THREE.MeshStandardMaterial({ color: 0xffb703, emissive: 0xcc7a00, emissiveIntensity: 0.75, roughness: 0.3, metalness: 0.6 }));
   ringMesh.position.set(7, 17, -58); scene.add(ringMesh);
-  plane = buildPlane(); plane.scale.setScalar(1.45);
+  plane = buildPlane(); plane.scale.setScalar(1.78);
   scene.add(plane);
   camera = new THREE.PerspectiveCamera(62, 1280 / 800, 0.1, 900);
   ready = true;
@@ -352,8 +352,8 @@ export function renderScene3d(s, mode) {
   } else {
     camera.fov = 60; camera.aspect = 1280/800; camera.updateProjectionMatrix();
     plane.visible = true;
-    camera.position.set(px + 16.5, py + 1.4, pz - 9.5);
-    camera.lookAt(px - 0.5, py - 1.6, pz + 1.5);
+    camera.position.set(px + 14.2, py + 0.9, pz - 8.2);
+    camera.lookAt(px + 1.6, py - 1.6, pz + 1.5);
     camera.rotation.z += -bank * 0.22;
   }
   renderer.render(scene, camera);

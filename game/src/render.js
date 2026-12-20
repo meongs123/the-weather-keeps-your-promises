@@ -289,16 +289,16 @@ function drawDispatch(ctx, s) {
   });
   radioPortrait(ctx, s, 14, 474, 356, `“${pilot.doubt}”`);
   // THE decision card, centre frame, mid-flight
-  const dx = 396, dy = 486, dw = 572, dh = 202;
+  const dx = 386, dy = 462, dw = 592, dh = 226;
   panel(ctx, dx, dy, dw, dh, 'rgba(255,243,214,0.98)', PAL.red);
-  text(ctx, `STORM OVER ${to.code} — COMMIT OR GO AROUND?`, dx + dw / 2, dy + 36, 22.5, PAL.red, 900, 'center');
+  text(ctx, `STORM OVER ${to.code} — COMMIT OR GO AROUND?`, dx + dw / 2, dy + 40, 23.5, PAL.red, 900, 'center');
   wrapText(ctx, s.message || s.atcLine, dx + 22, dy + 64, dw - 44, 16.5, PAL.ink, 700, 1.25);
   text(ctx, `PROMISED ${fmtClock(s.promiseClock)} · SHEAR ${s.shearTo}KT · THREAT ${Math.round(s.threatTo * 100)}% · FUEL ${s.fuelKg}kg`,
     dx + dw / 2, dy + 108, 17, s.threatTo > 0.45 ? PAL.red : PAL.teal, 900, 'center');
-  const bw = 176;
-  button(ctx, 'atc-obey', dx + 16, dy + 122, bw, 64, '1 HOLD', `+11m · ${fuelForLeg(s, 'obey')}kg`, { active: s.atcChoice === 'obey', size: 20 });
-  button(ctx, 'atc-negotiate', dx + 200, dy + 122, bw, 64, '2 COMMIT', `direct · ${fuelForLeg(s, 'negotiate')}kg`, { active: s.atcChoice === 'negotiate', size: 20 });
-  button(ctx, 'atc-divert', dx + 384, dy + 122, bw - 4, 64, '3 GO AROUND', `+26m · ${fuelForLeg(s, 'divert')}kg`, { active: s.atcChoice === 'divert', size: 19 });
+  const bw = 182;
+  button(ctx, 'atc-obey', dx + 16, dy + 138, bw, 72, '1 HOLD', `+11m · ${fuelForLeg(s, 'obey')}kg`, { active: s.atcChoice === 'obey', size: 20 });
+  button(ctx, 'atc-negotiate', dx + 206, dy + 138, bw, 72, '2 COMMIT', `direct · ${fuelForLeg(s, 'negotiate')}kg`, { active: s.atcChoice === 'negotiate', size: 20 });
+  button(ctx, 'atc-divert', dx + 396, dy + 138, bw - 4, 72, '3 GO AROUND', `+26m · ${fuelForLeg(s, 'divert')}kg`, { active: s.atcChoice === 'divert', size: 19 });
   bottomStrip(ctx, s, 'fly', '▶ FLY THE LEG', `${from.code} → ${to.code} · Enter`);
 }
 
@@ -610,11 +610,11 @@ function mfdStatus(ctx, s, f, x, y, w, h) {
     ['MORALE', `${s.morale}/100`, '#d8ffe2'],
   ];
   rows.forEach(([k, v, col], i) => {
-    const ry = y + 48 + i * 22;
+    const ry = y + 42 + i * 17;
     text(ctx, k, x + 16, ry, 15, 'rgba(57,255,122,0.75)', 900);
     text(ctx, v, x + w - 16, ry, 16, col, 900, 'right');
   });
-  bar(ctx, x + 16, y + h - 28, w - 32, 13, s.fuelKg / s.tankKg, '#39ff7a', '#123524');
+  bar(ctx, x + 16, y + h - 16, w - 32, 9, s.fuelKg / s.tankKg, '#39ff7a', '#123524');
 }
 
 // ---- Shot 2: cockpit final approach, glass HUD + MFD panel -------------------
@@ -622,7 +622,7 @@ function drawCockpit(ctx, s) {
   const f = s.fly, c = currentContract(s), pilot = currentPilot(s);
   const to = islandById(c.to);
   // dusk world through the glass: ONE runway, dead ahead, nothing else to land on
-  chaseScene(ctx, s, 0, 0, W, 512, {
+  chaseScene(ctx, s, 0, 0, W, 562, {
     square: true, planeW: 10, planeX: -400, planeY: -400, noRunway: true, noRing: true,
   });
   const grow = clamp(1.15 - f.dist * 0.16, 0.55, 1.25);
@@ -645,16 +645,16 @@ function drawCockpit(ctx, s) {
   // windshield frame: arched top, raked pillars
   ctx.fillStyle = '#11182c';
   ctx.beginPath();
-  ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 512); ctx.lineTo(W - 36, 512);
+  ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 562); ctx.lineTo(W - 36, 562);
   ctx.lineTo(W - 86, 108); ctx.quadraticCurveTo(W / 2, 30, 86, 108);
-  ctx.lineTo(36, 512); ctx.lineTo(0, 512); ctx.closePath();
+  ctx.lineTo(36, 562); ctx.lineTo(0, 562); ctx.closePath();
   ctx.save(); ctx.clip();
-  ctx.fillRect(0, 0, 36, 512); ctx.fillRect(W - 36, 0, 36, 512); ctx.fillRect(0, 0, W, 54);
+  ctx.fillRect(0, 0, 36, 562); ctx.fillRect(W - 36, 0, 36, 562); ctx.fillRect(0, 0, W, 54);
   ctx.restore();
   ctx.strokeStyle = '#2c3a5c'; ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(36, 512); ctx.lineTo(88, 106);
-  ctx.quadraticCurveTo(W / 2, 32, W - 88, 106); ctx.lineTo(W - 36, 512);
+  ctx.moveTo(36, 562); ctx.lineTo(88, 106);
+  ctx.quadraticCurveTo(W / 2, 32, W - 88, 106); ctx.lineTo(W - 36, 562);
   ctx.stroke();
   glassHud(ctx, s, f, to);
   // top callout bar
@@ -663,21 +663,21 @@ function drawCockpit(ctx, s) {
   text(ctx, `${Math.round(f.alt)} FT · ${Math.round(f.spd)} KT · ${f.dist.toFixed(1)} NM · SHEAR ${s.shearTo}KT`,
     1256, 38, 26, PAL.amber, 900, 'right');
   // dark instrument panel
-  const dash = ctx.createLinearGradient(0, 500, 0, H);
-  dash.addColorStop(0, '#232f4d'); dash.addColorStop(0.1, '#18223c'); dash.addColorStop(1, '#0d1428');
-  ctx.fillStyle = dash; ctx.fillRect(0, 500, W, H - 500);
-  ctx.fillStyle = PAL.orange; ctx.fillRect(0, 500, W, 4);
+  const dash = ctx.createLinearGradient(0, 548, 0, H);
+  dash.addColorStop(0, '#2e4470'); dash.addColorStop(0.1, '#1d2c4e'); dash.addColorStop(1, '#12203c');
+  ctx.fillStyle = dash; ctx.fillRect(0, 548, W, H - 548);
+  ctx.fillStyle = PAL.orange; ctx.fillRect(0, 548, W, 4);
   ctx.fillStyle = '#46587e';
-  for (let i = 0; i < 32; i++) { ctx.beginPath(); ctx.arc(24 + i * 40, 514, 3, 0, 7); ctx.fill(); }
+  for (let i = 0; i < 32; i++) { ctx.beginPath(); ctx.arc(24 + i * 40, 562, 3, 0, 7); ctx.fill(); }
   // analog gauges, small, flanking the MFDs
-  gaugeASI(ctx, 92, 584, 54, f.spd);
-  gaugeAlt(ctx, 92, 700, 54, f.alt);
-  gaugeHeading(ctx, 1188, 584, 54, f.hdg);
-  gaugeVSI(ctx, 1188, 700, 54, f.vs ?? -520);
+  gaugeASI(ctx, 92, 626, 46, f.spd);
+  gaugeAlt(ctx, 92, 708, 36, f.alt);
+  gaugeHeading(ctx, 1188, 626, 46, f.hdg);
+  gaugeVSI(ctx, 1188, 708, 36, f.vs ?? -520);
   // three MFDs: radar / map / systems
-  mfdRadar(ctx, s, 168, 528, 300, 196);
-  mfdMap(ctx, s, 484, 528, 312, 196);
-  mfdStatus(ctx, s, f, 812, 528, 300, 196);
+  mfdRadar(ctx, s, 168, 576, 300, 148);
+  mfdMap(ctx, s, 484, 576, 312, 148);
+  mfdStatus(ctx, s, f, 812, 576, 300, 148);
   // radio + throttle strip under the MFDs
   panel(ctx, 168, 736, 628, 52, 'rgba(20,33,61,0.95)', PAL.amber);
   text(ctx, `${pilot.short}: ${f.committed ? '“Committed. Eyes on the PAPI.”' : `“${to.code} in sight — commit, or go around?”`}`,
@@ -687,7 +687,7 @@ function drawCockpit(ctx, s) {
   bar(ctx, 856, 744, 180, 18, thr, PAL.orange, '#0d1526');
   text(ctx, `${Math.round(thr * 100)}%`, 1112, 760, 17, PAL.amber, 900, 'right');
   text(ctx, 'G go around · C chase · ESC chart', 812, 786, 14.5, 'rgba(255,255,255,0.75)', 800);
-  button(ctx, 'goaround', 972, 408, 168, 56, 'GO AROUND', 'G · +8m', { fill: '#ffd9d9', fill2: '#ffb3ab', size: 18 });
+  button(ctx, 'goaround', 972, 462, 168, 56, 'GO AROUND', 'G · +8m', { fill: '#ffd9d9', fill2: '#ffb3ab', size: 18 });
   button(ctx, 'commit', 1132, 736, 132, 52, f.committed ? 'COMMITTED' : 'COMMIT', null,
     { active: f.committed, size: 17 });
 }
